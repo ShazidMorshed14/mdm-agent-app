@@ -1,0 +1,91 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The agent must see every installed app to enforce the allowlist / blocklist. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Silent APK installs (field app & other agent-managed apps). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Silent background app downloads. -->
+    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+    <!-- "Updating device policies…" notification (granted by the agent itself as device owner). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Kiosk quick settings -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Organization wallpaper after enrollment. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Serial number (device owner only). -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <application>
+
+        <!--
+          The device-admin component. Its full name is what provisioning uses:
+          com.manush.shield.agent/com.manush.shield.dpc.ShieldAdminReceiver
+          (backend env AGENT_ADMIN_COMPONENT, and `adb shell dpm set-device-owner …`).
+        -->
+        <receiver
+            android:name="com.manush.shield.dpc.ShieldAdminReceiver"
+            android:description="@string/shield_admin_description"
+            android:exported="true"
+            android:label="@string/shield_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/shield_device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Android 12+ QR provisioning asks the DPC which mode it wants … -->
+        <activity
+            android:name="com.manush.shield.dpc.ProvisioningModeActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- … and lets it finish its own setup before the setup wizard continues. -->
+        <activity
+            android:name="com.manush.shield.dpc.PolicyComplianceActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="com.manush.shield.dpc.InstallResultReceiver"
+            android:exported="false" />
+        <!-- Sent by Android's DownloadManager (another process), hence exported. It only makes the
+             agent look at its own download list, so a fake broadcast does nothing. -->
+        <receiver
+            android:name="com.manush.shield.dpc.DownloadCompleteReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.manush.shield.dpc.SelfUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

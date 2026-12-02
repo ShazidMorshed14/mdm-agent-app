@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "164012385548",
+    "project_id": "manush-mdm",
+    "storage_bucket": "manush-mdm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164012385548:android:a664ddf25d213d7faad529",
+        "android_client_info": {
+          "package_name": "com.manush.shield.agent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTFcl8rHIQD_Rtv11YXDhwhhYBInUw6Vo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

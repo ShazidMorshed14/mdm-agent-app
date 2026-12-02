@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shield_admin_label">Manush Shield</string>
+    <string name="shield_admin_description">Lets your organization manage apps, permissions and security settings on this device.</string>
+</resources>
